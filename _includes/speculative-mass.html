@@ -1,0 +1,42 @@
+<style>
+.post .sd-fig { --ink:#163d50; --teal:#087765; --gold:#ac4819; --line:#ccdadb; color:var(--ink); background:#f6faf9; border:1px solid var(--line); border-radius:12px; margin:1.6rem 0; padding:clamp(10px,3%,24px); font:15px/1.5 system-ui,sans-serif; }
+html[data-theme=dark] .sd-fig { --ink:#dbedfa; --teal:#5ee0be; --gold:#ffb98e; --line:#405766; background:#15232d }
+.post .sd-fig button { font:inherit; padding:5px 10px; border:1px solid var(--line); border-radius:6px; background:transparent; color:inherit; cursor:pointer }
+.sd-fig button:is(:hover,[aria-pressed=true]) { background:var(--ink); color:#f6faf9 }
+html[data-theme=dark] .sd-fig button:is(:hover,[aria-pressed=true]) { color:#15232d }
+.sd-fig button:disabled {opacity:.4;cursor:default}
+.sd-controls {display:flex;align-items:center;flex-wrap:wrap;gap:6px}
+.sd-fig figcaption {color:inherit;font:inherit;text-align:left;margin:14px 0 0}
+.sd-mass {display:grid;grid-template-columns:2em 1fr 3em;align-items:center;gap:5px;margin:18px 0;font:600 16px/38px monospace}
+.sd-track {grid-column:2;grid-row:1/4;position:relative;height:100%;background:linear-gradient(transparent 97%,var(--line) 97%) 0 0/100% 43px}
+.sd-track i {position:absolute;width:15%;height:24%;background:var(--teal);border-radius:4px;transition:top .6s,left .6s}
+.sd-track i:nth-child(n+8){background:repeating-linear-gradient(125deg,var(--gold) 0 5px,transparent 5px 7px);border:1px solid var(--gold)}
+@media(prefers-reduced-motion:reduce){.sd-fig *, .sd-fig *::after {transition:none!important}}
+</style>
+<figure class="sd-fig" id="sd-prob">
+  <div class="sd-controls"><button aria-pressed="true">Draft</button><button aria-pressed="false">Redistribute</button></div>
+  <div class="sd-mass"><b>D</b><div class="sd-track" aria-hidden="true"></div><span>60%</span><b>E</b><span>30%</span><b>F</b><span>10%</span></div>
+  <figcaption aria-live="polite">Each block represents 10 of the 100 draws on average. The three striped blocks show the 30 rejected draws. Select Redistribute to see where they go.</figcaption>
+</figure>
+<script>
+(() => {
+  const root = document.querySelector('#sd-prob');
+  const buttons = root.querySelectorAll('button');
+  const caption = root.querySelector('figcaption');
+  const initial = caption.textContent;
+  const tiles = Array.from({length:10}, () => root.querySelector('.sd-track').appendChild(document.createElement('i')));
+  function draw(target) {
+    const rows = target ? '0001112122' : '0001112000';
+    const counts = [0,0,0];
+    tiles.forEach((tile,i) => {
+      tile.style.left = counts[rows[i]]++ * 100/6 + '%';
+      tile.style.top = 5 + rows[i] * 34.6 + '%';
+    });
+    root.querySelectorAll('span').forEach((label,i) => label.textContent = counts[i]*10 + '%');
+    buttons.forEach((button,i) => button.setAttribute('aria-pressed', i === target));
+    caption.textContent = target ? 'One striped block goes to E and two go to F. Counting both solid and striped blocks gives the target probabilities.' : initial;
+  }
+  buttons.forEach((button,i) => button.onclick = () => draw(i));
+  draw(0);
+})();
+</script>
