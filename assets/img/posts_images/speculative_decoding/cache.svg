@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 230" fill="#ecf7f6" font-family="monospace" font-size="24">
+  <title>After full acceptance the target cache trails by one token and the draft by two</title>
+  <rect width="480" height="230" fill="#122f40" rx="14"/>
+  <g fill="#295064">
+    <rect x="124" y="32" width="318" height="46" rx="7"/>
+    <rect x="124" y="92" width="272" height="46" rx="7"/>
+    <rect x="124" y="152" width="226" height="46" rx="7"/>
+  </g>
+  <path fill="#0b796e" d="M260 32h182v46H260zM260 92h136v46H260zM260 152h90v46h-90z"/>
+  <text x="22" y="63">Tokens</text><text x="22" y="123">Target</text><text x="22" y="183">Draft</text>
+  <g letter-spacing="31.6"><text x="140" y="63">ABCDEFG</text><text x="140" y="123">ABCDEF</text><text x="140" y="183">ABCDE</text></g>
+  <path d="M449 30v53h-46v60h-46v57" fill="none" stroke="#ffb98e" stroke-width="3"/>
+</svg>
