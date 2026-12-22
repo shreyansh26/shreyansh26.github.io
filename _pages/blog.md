@@ -33,7 +33,7 @@ pagination:
 
   <!-- Subscribe button section -->
   <div class="subscribe-section" style="text-align: center; margin: 20px 0 10px 0;">
-    <button id="openpopup" class="subscribe-button">Subscribe to my posts!</button>
+    {% include subscribe-button.liquid %}
   </div>
 
 {% if site.display_tags or site.display_categories %}
@@ -201,9 +201,6 @@ pagination:
 {% include pagination.liquid %}
 {% endif %}
 
-<!-- Mailchimp subscription scripts and styles -->
-<script type="text/javascript" src="//downloads.mailchimp.com/js/signup-forms/popup/unique-methods/embed.js" data-dojo-config="usePlainJson: true, isDebug: false"></script>
-  
 <style>
   /* Fix for tag-category list mobile spacing */
   @media (max-width: 768px) {
@@ -231,16 +228,5 @@ pagination:
     }
   }
 </style>
-
-<script type="text/javascript">
-  function showMailingPopUp() {
-    window.dojoRequire(["mojo/signup-forms/Loader"], function(L) { 
-      L.start({"baseUrl":"mc.us4.list-manage.com","uuid":"0b10ac14f50d7f4e7d11cf26a","lid":"667a1bb3da","uniqueMethods":true}) 
-    })
-    document.cookie = "MCPopupClosed=;path=/;expires=Thu, 01 Jan 1970 00:00:00 UTC";
-  }
-
-  document.getElementById("openpopup").onclick = function() {showMailingPopUp()};
-</script>
 
 </div>

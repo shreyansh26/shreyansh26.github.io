@@ -71,6 +71,9 @@ layout: default
     <div id="markdown-content">
       {{ content }}
     </div>
+    {% if page.collection == 'posts' %}
+      {% include post-footer.liquid %}
+    {% endif %}
   </article>
 
   {% if page.citation %}
