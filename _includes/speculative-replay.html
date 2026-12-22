@@ -1,14 +1,46 @@
 <style>
-#sd-replay .sd-memory {position:relative;display:grid;grid-template-columns:repeat(5,1fr);margin:16px 0;text-align:center;font:600 17px/2.3 ui-monospace,monospace}
-#sd-replay .sd-memory::after {content:"";position:absolute;top:0;bottom:0;width:40%;left:20%;border:2px solid var(--gold);border-radius:6px}
-#sd-replay .sd-memory:last-of-type::after {border-color:var(--teal);transition:left .5s}
-#sd-replay[data-l="5"] .sd-memory:last-of-type::after {left:60%}
-#sd-replay .sd-memory span {border-block:1px solid var(--line)}
-#sd-replay .sd-label {display:flex;justify-content:space-between;gap:6px;font:600 14px/1.5 system-ui,sans-serif}
+  #sd-replay .sd-memory {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    margin: 16px 0;
+    text-align: center;
+    font:
+      600 17px/2.3 ui-monospace,
+      monospace;
+  }
+  #sd-replay .sd-memory::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 40%;
+    left: 20%;
+    border: 2px solid var(--gold);
+    border-radius: 6px;
+  }
+  #sd-replay .sd-memory:last-of-type::after {
+    border-color: var(--teal);
+    transition: left 0.5s;
+  }
+  #sd-replay[data-l="5"] .sd-memory:last-of-type::after {
+    left: 60%;
+  }
+  #sd-replay .sd-memory span {
+    border-block: 1px solid var(--line);
+  }
+  #sd-replay .sd-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    font:
+      600 14px/1.5 system-ui,
+      sans-serif;
+  }
 </style>
 <figure class="sd-fig" id="sd-replay" data-l="3">
   <div class="sd-controls"><button aria-pressed="true">First replay · L = 3</button><button aria-pressed="false">Next replay · L = 5</button></div>
-  <br>
+  <br />
   <div class="sd-label">Fixed slice <output>[B, C]</output></div>
   <div class="sd-memory"><span>A</span><span>B</span><span>C</span><span>·</span><span>·</span></div>
   <div class="sd-label">Gather at L + [−2, −1] <output>[B, C]</output></div>
@@ -16,17 +48,20 @@
   <figcaption aria-live="polite">Both operations read indices 1 and 2. Select Next replay to see what happens after appending D and X.</figcaption>
 </figure>
 <script>
-(() => {
-  const root = document.querySelector('#sd-replay');
-  const buttons = root.querySelectorAll('button');
-  const note = root.querySelector('figcaption');
-  const initial = note.textContent;
-  buttons.forEach((button,i) => button.onclick = () => {
-    buttons.forEach((b,j) => b.setAttribute('aria-pressed',i===j));
-    root.dataset.l = i ? 5 : 3;
-    root.querySelectorAll('span').forEach((cell,j) => cell.textContent = (i ? 'ABCDX' : 'ABC··')[j%5]);
-    root.querySelectorAll('output')[1].textContent = i ? '[D, X]' : '[B, C]';
-    note.textContent = i ? 'The slice still starts at index 1. Gather reads the updated length and computes indices 3 and 4.' : initial;
-  });
-})();
+  (() => {
+    const root = document.querySelector("#sd-replay");
+    const buttons = root.querySelectorAll("button");
+    const note = root.querySelector("figcaption");
+    const initial = note.textContent;
+    buttons.forEach(
+      (button, i) =>
+        (button.onclick = () => {
+          buttons.forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+          root.dataset.l = i ? 5 : 3;
+          root.querySelectorAll("span").forEach((cell, j) => (cell.textContent = (i ? "ABCDX" : "ABC··")[j % 5]));
+          root.querySelectorAll("output")[1].textContent = i ? "[D, X]" : "[B, C]";
+          note.textContent = i ? "The slice still starts at index 1. Gather reads the updated length and computes indices 3 and 4." : initial;
+        })
+    );
+  })();
 </script>

@@ -1,19 +1,89 @@
 <style>
-#sd-time { --label: 40px; --now: 100%; }
-#sd-time .sd-chart { position:relative; margin:16px 0 12px var(--label); }
-#sd-time .sd-lane {position:relative}
-#sd-time .sd-lane::after { content:""; position:absolute; left:var(--now); inset-block:0; width:2px; background:var(--gold); }
-#sd-time .sd-heading { display:flex; justify-content:space-between; margin:14px 0 6px calc(-1 * var(--label)); font:600 14px/1.5 system-ui,sans-serif }
-#sd-time .sd-lane { display:flex; height:31px; margin-bottom:4px; background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 10%); }
-#sd-time .sd-lane::before { content:attr(data-device); width:var(--label); margin-left:calc(-1 * var(--label)); font:600 13px/31px monospace }
-#sd-time .sd-lane div { display:flex; flex:1; min-width:0; mask-image:linear-gradient(to right,black var(--now),#0005 var(--now)) }
-#sd-time .sd-lane span { min-width:0; background:#244962; color:white; font:600 13px/31px system-ui,sans-serif; text-align:center; border-radius:4px; box-shadow:inset 0 0 0 1px #ffffff60 }
-#sd-time [data-device=GPU] span { background:#087765 }
-#sd-time .sd-gap { background:repeating-linear-gradient(125deg,transparent 0 4px,var(--gold) 4px 6px); opacity:.7 }
-#sd-time input {width:100%;display:block;margin:0;accent-color:var(--gold);cursor:pointer}
-#sd-time output {color:inherit;font:14px monospace}
-#sd-time .sd-controls button:last-of-type {margin-left:auto}
-@media(max-width:480px){#sd-time .sd-controls button {font:13px system-ui,sans-serif;padding:7px}}
+  #sd-time {
+    --label: 40px;
+    --now: 100%;
+  }
+  #sd-time .sd-chart {
+    position: relative;
+    margin: 16px 0 12px var(--label);
+  }
+  #sd-time .sd-lane {
+    position: relative;
+  }
+  #sd-time .sd-lane::after {
+    content: "";
+    position: absolute;
+    left: var(--now);
+    inset-block: 0;
+    width: 2px;
+    background: var(--gold);
+  }
+  #sd-time .sd-heading {
+    display: flex;
+    justify-content: space-between;
+    margin: 14px 0 6px calc(-1 * var(--label));
+    font:
+      600 14px/1.5 system-ui,
+      sans-serif;
+  }
+  #sd-time .sd-lane {
+    display: flex;
+    height: 31px;
+    margin-bottom: 4px;
+    background: repeating-linear-gradient(to right, var(--line) 0 1px, transparent 1px 10%);
+  }
+  #sd-time .sd-lane::before {
+    content: attr(data-device);
+    width: var(--label);
+    margin-left: calc(-1 * var(--label));
+    font: 600 13px/31px monospace;
+  }
+  #sd-time .sd-lane div {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    mask-image: linear-gradient(to right, black var(--now), #0005 var(--now));
+  }
+  #sd-time .sd-lane span {
+    min-width: 0;
+    background: #244962;
+    color: white;
+    font:
+      600 13px/31px system-ui,
+      sans-serif;
+    text-align: center;
+    border-radius: 4px;
+    box-shadow: inset 0 0 0 1px #ffffff60;
+  }
+  #sd-time [data-device="GPU"] span {
+    background: #087765;
+  }
+  #sd-time .sd-gap {
+    background: repeating-linear-gradient(125deg, transparent 0 4px, var(--gold) 4px 6px);
+    opacity: 0.7;
+  }
+  #sd-time input {
+    width: 100%;
+    display: block;
+    margin: 0;
+    accent-color: var(--gold);
+    cursor: pointer;
+  }
+  #sd-time output {
+    color: inherit;
+    font: 14px monospace;
+  }
+  #sd-time .sd-controls button:last-of-type {
+    margin-left: auto;
+  }
+  @media (max-width: 480px) {
+    #sd-time .sd-controls button {
+      font:
+        13px system-ui,
+        sans-serif;
+      padding: 7px;
+    }
+  }
 </style>
 <figure class="sd-fig" id="sd-time">
   <div class="sd-controls">
@@ -29,74 +99,78 @@
     <div class="sd-lane" data-device="CPU"><div></div></div>
     <div class="sd-lane" data-device="GPU"><div></div></div>
   </div>
-  <div style="margin-left:var(--label)">
-    <input type="range" min="0" step="0.1" aria-label="Elapsed time in illustrative units">
-    <div style="display:flex;justify-content:space-between;font-size:13px"><span>0</span><span>Time →</span><span></span></div>
+  <div style="margin-left: var(--label)">
+    <input type="range" min="0" step="0.1" aria-label="Elapsed time in illustrative units" />
+    <div style="display: flex; justify-content: space-between; font-size: 13px"><span>0</span><span>Time →</span><span></span></div>
   </div>
   <figcaption><strong>Illustrative timings for one stage.</strong> Each CPU submission takes 4 units. <span aria-live="polite"></span></figcaption>
 </figure>
 <script>
-(() => {
-  const root = document.querySelector('#sd-time');
-  const [short, long, play] = root.querySelectorAll('button');
-  const slider = root.querySelector('input');
-  const lanes = root.querySelectorAll('.sd-lane div');
-  const totals = root.querySelectorAll('output');
-  let frame;
-  function stop() {
-    cancelAnimationFrame(frame);
-    frame = null;
-    play.textContent = 'Play';
-  }
-  function seek(time) {
-    slider.value = time;
-    root.style.setProperty('--now', 100 * slider.value / slider.max + '%');
-  }
-  function draw(duration) {
-    stop();
-    const end = 5 * 4 + duration;
-    slider.max = end;
-    slider.nextElementSibling.lastChild.textContent = end;
-    short.setAttribute('aria-pressed', duration === 2);
-    long.setAttribute('aria-pressed', duration === 4);
-    lanes.forEach(lane => lane.replaceChildren());
-    function block(lane, units, label, idle = false) {
-      const el = document.createElement(label ? 'span' : 'i');
-      el.style.width = 100 * units / end + '%';
-      el.textContent = label;
-      if (idle) el.className = 'sd-gap';
-      lanes[lane].append(el);
+  (() => {
+    const root = document.querySelector("#sd-time");
+    const [short, long, play] = root.querySelectorAll("button");
+    const slider = root.querySelector("input");
+    const lanes = root.querySelectorAll(".sd-lane div");
+    const totals = root.querySelectorAll("output");
+    let frame;
+    function stop() {
+      cancelAnimationFrame(frame);
+      frame = null;
+      play.textContent = "Play";
     }
-    for (const lane of [1,3]) block(lane, 4, "");
-    block(2, 4, 'Graph');
-    for (let i = 1; i <= 5; i++) {
-      block(0, 4, i);
-      block(1, duration, i);
-      block(3, duration, i);
-      if (i < 5 && duration < 4) block(1, 4-duration, '', true);
+    function seek(time) {
+      slider.value = time;
+      root.style.setProperty("--now", (100 * slider.value) / slider.max + "%");
     }
-    totals[0].textContent = end + ' units';
-    totals[1].textContent = (4 + 5 * duration) + ' units';
-    root.querySelector('figcaption span').textContent = duration === 2
-      ? 'Each GPU kernel takes 2. The four striped gaps add up to 8 units of GPU idle time in eager mode.'
-      : 'Each GPU kernel takes 4. Both runs finish together because the CPU keeps up with the GPU.';
-    seek(end);
-  }
-  short.onclick = () => draw(2);
-  long.onclick = () => draw(4);
-  slider.oninput = () => { stop(); seek(slider.value); };
-  play.onclick = () => {
-    if (frame) return stop();
-    if (slider.value === slider.max) seek(0);
-    const start = performance.now() - slider.value * 300;
-    function tick(now) {
-      seek((now - start) / 300);
-      if (slider.value === slider.max) stop();
-      else frame = requestAnimationFrame(tick);
+    function draw(duration) {
+      stop();
+      const end = 5 * 4 + duration;
+      slider.max = end;
+      slider.nextElementSibling.lastChild.textContent = end;
+      short.setAttribute("aria-pressed", duration === 2);
+      long.setAttribute("aria-pressed", duration === 4);
+      lanes.forEach((lane) => lane.replaceChildren());
+      function block(lane, units, label, idle = false) {
+        const el = document.createElement(label ? "span" : "i");
+        el.style.width = (100 * units) / end + "%";
+        el.textContent = label;
+        if (idle) el.className = "sd-gap";
+        lanes[lane].append(el);
+      }
+      for (const lane of [1, 3]) block(lane, 4, "");
+      block(2, 4, "Graph");
+      for (let i = 1; i <= 5; i++) {
+        block(0, 4, i);
+        block(1, duration, i);
+        block(3, duration, i);
+        if (i < 5 && duration < 4) block(1, 4 - duration, "", true);
+      }
+      totals[0].textContent = end + " units";
+      totals[1].textContent = 4 + 5 * duration + " units";
+      root.querySelector("figcaption span").textContent =
+        duration === 2
+          ? "Each GPU kernel takes 2. The four striped gaps add up to 8 units of GPU idle time in eager mode."
+          : "Each GPU kernel takes 4. Both runs finish together because the CPU keeps up with the GPU.";
+      seek(end);
     }
-    play.textContent = 'Pause';
-    frame = requestAnimationFrame(tick);
-  };
-  draw(2);
-})();
+    short.onclick = () => draw(2);
+    long.onclick = () => draw(4);
+    slider.oninput = () => {
+      stop();
+      seek(slider.value);
+    };
+    play.onclick = () => {
+      if (frame) return stop();
+      if (slider.value === slider.max) seek(0);
+      const start = performance.now() - slider.value * 300;
+      function tick(now) {
+        seek((now - start) / 300);
+        if (slider.value === slider.max) stop();
+        else frame = requestAnimationFrame(tick);
+      }
+      play.textContent = "Pause";
+      frame = requestAnimationFrame(tick);
+    };
+    draw(2);
+  })();
 </script>

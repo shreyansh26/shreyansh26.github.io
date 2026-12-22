@@ -1,109 +1,195 @@
 <style>
-#sd-kv .sd-row {display:grid;grid-template-columns:5.5em repeat(10,minmax(0,1fr)) 1.4em;gap:clamp(2px,.7vw,6px);align-items:center;margin:6px 0;font:600 clamp(12px,2vw,16px)/2.3 monospace;text-align:center}
-.sd-row b {color:var(--ink);text-align:left;font:600 1em system-ui,sans-serif}
-.sd-row span {border:1px solid var(--line);border-radius:5px;transition:background .35s,color .35s}
-.sd-row .live {background:var(--ink);color:#f6faf9}
-html[data-theme=dark] .sd-row .live {color:#15232d}
-.sd-row .fresh {background:#097762;color:white}
-.sd-row .old {text-decoration:line-through;color:var(--gold);border-style:dashed}
-.sd-row em {font-style:normal;color:var(--teal)}
-#sd-kv figcaption {min-height:5em}
-#sd-kv .sd-controls:last-child {border-top:1px solid var(--line);padding-top:12px}
-#sd-kv output {color:inherit;margin-left:auto;font:600 14px monospace}
-#sd-kv .sd-board {margin:20px 0}
-@media(max-width:480px){
-  #sd-kv .sd-row {grid-template-columns:4.9em repeat(10,minmax(0,1fr)) 1.3em;gap:2px;font-size:11px}
-}
+  #sd-kv .sd-row {
+    display: grid;
+    grid-template-columns: 5.5em repeat(10, minmax(0, 1fr)) 1.4em;
+    gap: clamp(2px, 0.7vw, 6px);
+    align-items: center;
+    margin: 6px 0;
+    font: 600 clamp(12px, 2vw, 16px) / 2.3 monospace;
+    text-align: center;
+  }
+  .sd-row b {
+    color: var(--ink);
+    text-align: left;
+    font:
+      600 1em system-ui,
+      sans-serif;
+  }
+  .sd-row span {
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    transition:
+      background 0.35s,
+      color 0.35s;
+  }
+  .sd-row .live {
+    background: var(--ink);
+    color: #f6faf9;
+  }
+  html[data-theme="dark"] .sd-row .live {
+    color: #15232d;
+  }
+  .sd-row .fresh {
+    background: #097762;
+    color: white;
+  }
+  .sd-row .old {
+    text-decoration: line-through;
+    color: var(--gold);
+    border-style: dashed;
+  }
+  .sd-row em {
+    font-style: normal;
+    color: var(--teal);
+  }
+  #sd-kv figcaption {
+    min-height: 5em;
+  }
+  #sd-kv .sd-controls:last-child {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+  }
+  #sd-kv output {
+    color: inherit;
+    margin-left: auto;
+    font: 600 14px monospace;
+  }
+  #sd-kv .sd-board {
+    margin: 20px 0;
+  }
+  @media (max-width: 480px) {
+    #sd-kv .sd-row {
+      grid-template-columns: 4.9em repeat(10, minmax(0, 1fr)) 1.3em;
+      gap: 2px;
+      font-size: 11px;
+    }
+  }
 </style>
 <figure class="sd-fig" id="sd-kv">
-  <div class="sd-controls">Round 1 accepted
-    <button aria-pressed="false">0</button><button aria-pressed="true">1</button><button aria-pressed="false">2</button><button aria-pressed="false">3</button>
+  <div class="sd-controls">
+    Round 1 accepted <button aria-pressed="false">0</button><button aria-pressed="true">1</button><button aria-pressed="false">2</button
+    ><button aria-pressed="false">3</button>
   </div>
   <div class="sd-board"></div>
   <figcaption aria-live="polite"></figcaption>
   <div class="sd-controls"><button>Play</button><button>Back</button><button>Next</button><output></output></div>
 </figure>
 <script>
-(() => {
-  const root = document.querySelector('#sd-kv');
-  const choices = root.querySelectorAll('[aria-pressed]');
-  const [play,back,next] = root.querySelectorAll('.sd-controls:last-child button');
-  const rows = ['Tokens','Block','Commit','Draft KV','Target KV'].map(name => {
-    const row = document.createElement('div');
-    row.className = 'sd-row';
-    row.innerHTML = '<b>' + name + '</b>' + '<span></span>'.repeat(10) + '<em></em>';
-    root.querySelector('.sd-board').append(row);
-    return row;
-  });
-  let step = 0, accepted = 1, timer;
-  function row(i, text, valid, fresh = 10, offset = 0) {
-    rows[i].querySelectorAll('span').forEach((cell,j) => {
-      const token = text[j-offset] || ' ';
-      cell.textContent = token.trim() || '·';
-      cell.className = token === ' ' ? '' : j >= valid ? 'old' : j >= fresh ? 'fresh' : 'live';
+  (() => {
+    const root = document.querySelector("#sd-kv");
+    const choices = root.querySelectorAll("[aria-pressed]");
+    const [play, back, next] = root.querySelectorAll(".sd-controls:last-child button");
+    const rows = ["Tokens", "Block", "Commit", "Draft KV", "Target KV"].map((name) => {
+      const row = document.createElement("div");
+      row.className = "sd-row";
+      row.innerHTML = "<b>" + name + "</b>" + "<span></span>".repeat(10) + "<em></em>";
+      root.querySelector(".sd-board").append(row);
+      return row;
     });
-    rows[i].lastChild.textContent = valid - offset;
-  }
-  function show(s) {
-    step = s;
-    const pending = accepted === 3 ? 'G' : 'X';
-    const commit = 'DEF'.slice(0,accepted) + pending + 'DEF'.slice(accepted+1);
-    const result = 'ABC' + commit.slice(0,accepted+1);
-    const L = result.length;
-    const cursor = L-1;
-    const stale = 'ABCDEF'.slice(cursor);
-    const appended = s >= 5;
-    const block = s >= 6 ? pending + 'PQR' : 'CDEF'.slice(0,Math.min(s+1,4));
-    const start = s >= 6 ? cursor : 2;
-    row(0, appended ? 'ABC'+commit : 'ABC', appended ? L : 3, s===0 ? 2 : s===5 ? 3 : 10);
-    row(1, s ? block : '', s ? start+block.length : start, s===6 ? start : s<=3 ? start+s : 10, start);
-    // Align the four commit slots with the positions they will occupy in tokens.
-    const ready = s===4 || s===5;
-    row(2, ready ? commit : '', ready ? L : 3, s===4 ? cursor : 10, 3);
-    if (s >= 6) {
-      row(3, result+'PQ', L+2, s===6 ? L-2 : 10);
-    } else {
-      const draft = 'ABCDE'.slice(0,[2,3,4,5,5,5][s]);
-      row(3, draft, appended ? L-2 : s ? draft.length : 1, [10,1,3,4,10,10][s]);
+    let step = 0,
+      accepted = 1,
+      timer;
+    function row(i, text, valid, fresh = 10, offset = 0) {
+      rows[i].querySelectorAll("span").forEach((cell, j) => {
+        const token = text[j - offset] || " ";
+        cell.textContent = token.trim() || "·";
+        cell.className = token === " " ? "" : j >= valid ? "old" : j >= fresh ? "fresh" : "live";
+      });
+      rows[i].lastChild.textContent = valid - offset;
     }
-    if (s===7) row(4, result+'PQR', L+3, cursor);
-    else row(4, s>=4 ? 'ABCDEF' : 'AB', appended ? cursor : s>=4 ? 6 : 2, s===4 ? 2 : 10);
-    const notes = [
-      'Prefill. The target sampled C. We rewind the draft to A. Crossed-out entries are still in memory. The numbers on the right count valid tokens.',
-      'Draft 1. Feed B and C together. The draft writes both to its cache and proposes D.',
-      'Draft 2. Feed D to predict E. E is in the verification block only.',
-      'Draft 3. Feed E to predict F. The draft cache ends at E.',
-      'Verify. The target cached its inputs C D E F. ' + (accepted===3 ? 'The bonus G goes into' : 'We reject ' + 'DEF'[accepted] + ' and put X in') + ' commit_tokens[0, ' + accepted + '] (Commit row). Neither model has processed ' + pending + ' yet.',
-      'Append. Copy ' + result.slice(3) + ' into the committed sequence. Target KV now ends at ' + result[L-2] + '. ' + (stale ? 'Ignore the crossed-out suffix ' + stale + '.' : 'The bonus G is still pending.'),
-      'Next draft. Feed ' + result.slice(-2) + ' together, then feed P and Q one at a time. The new proposals are P, Q and R. The draft has cached ' + pending + '. The valid target prefix is still ' + result.slice(0,-1) + '.',
-      'Next target forward. Feed ' + block + ' starting at index ' + cursor + '. ' + (stale ? pending + ' overwrites ' + stale[0] + ' and the rest of the block follows in the same pass.' : 'The target now caches G along with P, Q and R.')
-    ];
-    const end = s === notes.length-1;
-    root.querySelector('figcaption').textContent = notes[s];
-    root.querySelector('output').textContent = (s+1) + ' / ' + notes.length;
-    back.disabled = s===0;
-    next.disabled = end;
-    if (end) stop();
-  }
-  function stop() {
-    clearInterval(timer);
-    timer = null;
-    play.textContent = next.disabled ? 'Replay' : 'Play';
-  }
-  choices.forEach((button,i) => button.onclick = () => {
-    accepted = i;
-    choices.forEach((b,j) => b.setAttribute('aria-pressed',i===j));
-    show(step);
-  });
-  back.onclick = () => {show(step-1); stop()};
-  next.onclick = () => {show(step+1); stop()};
-  play.onclick = () => {
-    if (timer) return stop();
-    show(next.disabled ? 0 : step+1);
-    if (next.disabled) return;
-    play.textContent = 'Pause';
-    timer = setInterval(() => show(step+1), 2800);
-  };
-  show(0);
-})();
+    function show(s) {
+      step = s;
+      const pending = accepted === 3 ? "G" : "X";
+      const commit = "DEF".slice(0, accepted) + pending + "DEF".slice(accepted + 1);
+      const result = "ABC" + commit.slice(0, accepted + 1);
+      const L = result.length;
+      const cursor = L - 1;
+      const stale = "ABCDEF".slice(cursor);
+      const appended = s >= 5;
+      const block = s >= 6 ? pending + "PQR" : "CDEF".slice(0, Math.min(s + 1, 4));
+      const start = s >= 6 ? cursor : 2;
+      row(0, appended ? "ABC" + commit : "ABC", appended ? L : 3, s === 0 ? 2 : s === 5 ? 3 : 10);
+      row(1, s ? block : "", s ? start + block.length : start, s === 6 ? start : s <= 3 ? start + s : 10, start);
+      // Align the four commit slots with the positions they will occupy in tokens.
+      const ready = s === 4 || s === 5;
+      row(2, ready ? commit : "", ready ? L : 3, s === 4 ? cursor : 10, 3);
+      if (s >= 6) {
+        row(3, result + "PQ", L + 2, s === 6 ? L - 2 : 10);
+      } else {
+        const draft = "ABCDE".slice(0, [2, 3, 4, 5, 5, 5][s]);
+        row(3, draft, appended ? L - 2 : s ? draft.length : 1, [10, 1, 3, 4, 10, 10][s]);
+      }
+      if (s === 7) row(4, result + "PQR", L + 3, cursor);
+      else row(4, s >= 4 ? "ABCDEF" : "AB", appended ? cursor : s >= 4 ? 6 : 2, s === 4 ? 2 : 10);
+      const notes = [
+        "Prefill. The target sampled C. We rewind the draft to A. Crossed-out entries are still in memory. The numbers on the right count valid tokens.",
+        "Draft 1. Feed B and C together. The draft writes both to its cache and proposes D.",
+        "Draft 2. Feed D to predict E. E is in the verification block only.",
+        "Draft 3. Feed E to predict F. The draft cache ends at E.",
+        "Verify. The target cached its inputs C D E F. " +
+          (accepted === 3 ? "The bonus G goes into" : "We reject " + "DEF"[accepted] + " and put X in") +
+          " commit_tokens[0, " +
+          accepted +
+          "] (Commit row). Neither model has processed " +
+          pending +
+          " yet.",
+        "Append. Copy " +
+          result.slice(3) +
+          " into the committed sequence. Target KV now ends at " +
+          result[L - 2] +
+          ". " +
+          (stale ? "Ignore the crossed-out suffix " + stale + "." : "The bonus G is still pending."),
+        "Next draft. Feed " +
+          result.slice(-2) +
+          " together, then feed P and Q one at a time. The new proposals are P, Q and R. The draft has cached " +
+          pending +
+          ". The valid target prefix is still " +
+          result.slice(0, -1) +
+          ".",
+        "Next target forward. Feed " +
+          block +
+          " starting at index " +
+          cursor +
+          ". " +
+          (stale
+            ? pending + " overwrites " + stale[0] + " and the rest of the block follows in the same pass."
+            : "The target now caches G along with P, Q and R."),
+      ];
+      const end = s === notes.length - 1;
+      root.querySelector("figcaption").textContent = notes[s];
+      root.querySelector("output").textContent = s + 1 + " / " + notes.length;
+      back.disabled = s === 0;
+      next.disabled = end;
+      if (end) stop();
+    }
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+      play.textContent = next.disabled ? "Replay" : "Play";
+    }
+    choices.forEach(
+      (button, i) =>
+        (button.onclick = () => {
+          accepted = i;
+          choices.forEach((b, j) => b.setAttribute("aria-pressed", i === j));
+          show(step);
+        })
+    );
+    back.onclick = () => {
+      show(step - 1);
+      stop();
+    };
+    next.onclick = () => {
+      show(step + 1);
+      stop();
+    };
+    play.onclick = () => {
+      if (timer) return stop();
+      show(next.disabled ? 0 : step + 1);
+      if (next.disabled) return;
+      play.textContent = "Pause";
+      timer = setInterval(() => show(step + 1), 2800);
+    };
+    show(0);
+  })();
 </script>
