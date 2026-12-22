@@ -1,0 +1,27 @@
+<dialog id="subscribe-dialog" aria-label="Subscribe to my posts">
+  <form method="dialog">
+    <button type="submit" aria-label="Close subscription form" autofocus>&times;</button>
+  </form>
+  <iframe title="Mailchimp signup for Shreyansh's Blog"></iframe>
+</dialog>
+<script>
+  (() => {
+    const dialog = document.getElementById('subscribe-dialog');
+    if (!dialog.showModal) return;
+    const frame = dialog.querySelector('iframe');
+    document.querySelectorAll('a.subscribe-button').forEach((link) => {
+      link.setAttribute('aria-haspopup', 'dialog');
+      link.addEventListener('click', (event) => {
+        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        if (!frame.src) {
+          frame.src = link.href;
+        }
+        dialog.showModal();
+      });
+    });
+    dialog.addEventListener('click', (event) => {
+      if (event.target === dialog) dialog.close();
+    });
+  })();
+</script>

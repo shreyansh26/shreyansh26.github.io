@@ -1541,3 +1541,38 @@ ninja-keys::part(ninja-input-wrapper) {
   background-color: var(--global-theme-color);
   color: var(--global-text-color);
 }
+
+#subscribe-dialog {
+  width: min(580px, 94vw);
+  padding: 0;
+  border: none;
+  border-radius: 12px;
+  background: white;
+
+  &::backdrop {
+    background: rgba(0, 0, 0, 0.55);
+  }
+
+  form {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 4px 8px 4px 20px;
+  }
+
+  button {
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: none;
+    color: #222;
+    font-size: 1.6rem;
+  }
+
+  iframe {
+    display: block;
+    width: 100%;
+    height: min(570px, 78vh);
+    border: none;
+  }
+}

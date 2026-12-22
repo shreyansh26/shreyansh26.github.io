@@ -230,3 +230,5 @@ pagination:
 </style>
 
 </div>
+
+{% include subscribe-dialog.liquid %}
